@@ -1,89 +1,55 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { PageHeader } from "@/components/shared/page-header";
+import { RequisitionGrid } from "@/components/hiring/requisition-grid";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageSkeleton } from "@/components/shared/loading-skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { NewJdDialog } from "@/components/hiring/new-jd-dialog";
 import { listHiringFlows } from "@/lib/api/hiring";
-import { Plus } from "lucide-react";
+import { BriefcaseBusiness } from "lucide-react";
 import { toast } from "sonner";
 import type { HiringFlowSummary } from "@/types/hiring";
 
-const STAGE_LABEL: Record<string, string> = {
-  jd: "JD analysis",
-  sourcing: "Sourcing",
-  level1: "Level 1",
-  level2: "Level 2",
-  report: "Report",
-  done: "Completed",
-};
-
 export default function HiringPage() {
   const [items, setItems] = useState<HiringFlowSummary[] | null>(null);
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    const load = () =>
-      listHiringFlows()
-        .then((rows) => { if (!cancelled) setItems(rows); })
-        .catch(() => {
-          if (cancelled) return;
-          toast.error("Failed to load hiring flows");
-          setItems((prev) => prev ?? []);
-        });
+    const load = () => listHiringFlows()
+      .then((rows) => { if (!cancelled) setItems(rows); })
+      .catch(() => {
+        if (cancelled) return;
+        toast.error("Failed to load hiring requisitions");
+        setItems((prev) => prev ?? []);
+      });
     load();
-    const t = setInterval(load, 10000);
-    return () => { cancelled = true; clearInterval(t); };
+    const timer = setInterval(load, 10000);
+    return () => { cancelled = true; clearInterval(timer); };
   }, []);
 
   if (items === null) return <PageSkeleton />;
 
-  const newButton = (
-    <Button onClick={() => setOpen(true)}>
-      <Plus className="mr-2 h-4 w-4" /> New JD
-    </Button>
-  );
+  const active = items.filter((item) => item.current_stage !== "done").length;
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <PageHeader
-        title="Hiring"
-        description="From job description to final report, in one place"
-        action={newButton}
-      />
+    <div className="flex flex-col gap-7">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="mb-2 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            <BriefcaseBusiness className="h-3.5 w-3.5" /> Hiring workspace
+          </div>
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-[38px]">Requisitions</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Review role progress from sourcing through final assessment.</p>
+        </div>
+        <div className="rounded-full border border-border bg-muted px-3 py-1.5 font-mono text-xs tabular-nums text-muted-foreground">
+          {active} active · {items.length} total
+        </div>
+      </div>
 
       {items.length === 0 ? (
-        <EmptyState title="No hiring flows yet" description="Add a job description to start sourcing and screening." action={newButton} />
+        <EmptyState title="No roles yet" description="Create a requisition to start sourcing and screening candidates." />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {items.map((f) => (
-            <Link key={f.jd_id} href={`/hiring/${f.jd_id}`}>
-              <Card className="h-full transition-colors hover:bg-muted/40">
-                <CardContent className="space-y-3 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="truncate font-semibold">{f.title}</p>
-                    <Badge variant="secondary">{STAGE_LABEL[f.current_stage] || f.current_stage}</Badge>
-                  </div>
-                  <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                    <span>Candidates <b className="text-foreground">{f.candidate_count}</b></span>
-                    <span>Level 1 done <b className="text-foreground">{f.stage_summary.level1_done}</b></span>
-                    <span>Level 2 done <b className="text-foreground">{f.stage_summary.level2_done}</b></span>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">{new Date(f.created_at).toLocaleString()}</p>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
+        <RequisitionGrid flows={items} />
       )}
-
-      <NewJdDialog open={open} onOpenChange={setOpen} />
     </div>
   );
 }

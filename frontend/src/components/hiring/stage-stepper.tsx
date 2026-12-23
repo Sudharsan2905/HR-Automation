@@ -5,11 +5,11 @@ import { AlertCircle, Check, Clock, Loader2, PauseCircle } from "lucide-react";
 import type { FlowStage, StageStatus } from "@/types/hiring";
 
 const STYLE: Record<StageStatus, { ring: string; text: string }> = {
-  pending: { ring: "border-zinc-200 bg-zinc-50 text-zinc-400", text: "text-muted-foreground" },
-  waiting: { ring: "border-amber-300 bg-amber-50 text-amber-600", text: "text-amber-700" },
-  running: { ring: "border-sky-300 bg-sky-50 text-sky-600", text: "text-sky-700" },
-  done: { ring: "border-emerald-300 bg-emerald-50 text-emerald-600", text: "text-emerald-700" },
-  failed: { ring: "border-red-300 bg-red-50 text-red-600", text: "text-red-700" },
+  pending: { ring: "bg-[#EEF1F6] text-muted-foreground", text: "text-muted-foreground" },
+  waiting: { ring: "bg-warning-container text-on-warning-container", text: "text-on-warning-container" },
+  running: { ring: "bg-[#DDE1FF] text-[#124AF0]", text: "text-[#124AF0]" },
+  done: { ring: "bg-success-container text-on-success-container", text: "text-on-success-container" },
+  failed: { ring: "bg-[#FFDAD6] text-[#93000A]", text: "text-[#93000A]" },
 };
 
 function StageIcon({ status }: { status: StageStatus }) {
@@ -23,24 +23,19 @@ function StageIcon({ status }: { status: StageStatus }) {
 
 export function StageStepper({ stages }: { stages: FlowStage[] }) {
   return (
-    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {stages.map((s, i) => {
         const st = STYLE[s.status] ?? STYLE.pending;
         return (
-          <li key={s.key} className="relative rounded-lg border bg-card p-3">
-            <div className="flex items-center gap-2">
-              <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border", st.ring)}>
-                <StageIcon status={s.status} />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">
-                  <span className="mr-1 text-muted-foreground">{i + 1}.</span>{s.label}
-                </p>
-                <p className={cn("text-[11px] font-medium capitalize", st.text)}>{s.status}</p>
-              </div>
+          <li key={s.key} className={cn("flex min-h-[102px] flex-col gap-1 rounded-lg border border-border bg-white p-3", s.status === "running" && "border-2 border-brand-blue", s.status === "waiting" && "border-warning/50", s.status === "pending" && "bg-white/70")}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">{String(i + 1).padStart(2, "0")} · {s.key.toUpperCase()}</span>
+              <span className={cn("flex h-5 w-5 items-center justify-center rounded-full", st.ring)}><StageIcon status={s.status} /></span>
             </div>
-            {s.detail && <p className="mt-2 text-xs text-muted-foreground">{s.detail}</p>}
-            {s.error && <p className="mt-2 whitespace-pre-wrap break-words text-xs text-red-600">{s.error}</p>}
+            <p className="mt-1 text-sm font-semibold text-foreground">{s.label}</p>
+            <p className={cn("text-xs font-medium capitalize", st.text)}>{s.status.replace(/_/g, " ")}</p>
+            {s.detail && <p className="text-[11px] leading-4 text-muted-foreground">{s.detail}</p>}
+            {s.error && <p className="text-[11px] leading-4 text-[#93000A]">{s.error}</p>}
           </li>
         );
       })}

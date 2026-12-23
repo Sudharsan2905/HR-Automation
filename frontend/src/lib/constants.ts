@@ -10,20 +10,20 @@ export const ROUTES = {
 } as const;
 
 export const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-amber-100 text-amber-800",
-  ready: "bg-emerald-100 text-emerald-800",
-  used: "bg-gray-100 text-gray-800",
-  finalized: "bg-purple-100 text-purple-800",
-  completed: "bg-green-100 text-green-800",
-  partially_completed: "bg-amber-100 text-amber-800",
-  active: "bg-green-100 text-green-800",
-  generating: "bg-blue-100 text-blue-800",
-  failed: "bg-red-100 text-red-800",
-  assigned: "bg-purple-100 text-purple-800",
-  in_progress: "bg-sky-100 text-sky-800",
-  report_generating: "bg-blue-100 text-blue-800",
-  report_ready: "bg-green-100 text-green-800",
-  report_failed: "bg-red-100 text-red-800",
+  draft: "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20",
+  ready: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20",
+  used: "bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-500/20",
+  finalized: "bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-600/20",
+  completed: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20",
+  partially_completed: "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20",
+  active: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20",
+  generating: "bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-600/20",
+  failed: "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20",
+  assigned: "bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-600/20",
+  in_progress: "bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-600/20",
+  report_generating: "bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-600/20",
+  report_ready: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20",
+  report_failed: "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20",
 };
 
 export const ROLE_HOME: Record<string, string> = {

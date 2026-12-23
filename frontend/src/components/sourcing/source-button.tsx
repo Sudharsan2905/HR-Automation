@@ -132,7 +132,7 @@ export function SourceButton({ jd, ext, onChanged }: { jd: SourcingJdDetail; ext
 
   const disabled = ext.installed === false || ext.stale || jd.analysis_status !== "done" || busy;
   const button = (
-    <Button onClick={click} disabled={disabled}>
+    <Button onClick={click} disabled={disabled} className="rounded-full bg-primary text-primary-foreground hover:bg-[#22323D]">
       {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
       Source from Naukri (5)
     </Button>

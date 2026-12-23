@@ -81,14 +81,14 @@ export function LoginForm() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl">Welcome to SkillMate</CardTitle>
-        <CardDescription>Sign in to continue</CardDescription>
+    <Card className="sm-rise gap-4 rounded-3xl border-border/60 py-8 shadow-[0_20px_60px_-20px_rgba(55,48,163,0.25)]">
+      <CardHeader className="px-8">
+        <CardTitle className="text-[26px] font-bold tracking-tight">Welcome back</CardTitle>
+        <CardDescription className="text-[15px]">Sign in to your SkillMate workspace</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="mb-4 grid w-full grid-cols-2">
+          <TabsList className="mb-6 grid w-full grid-cols-2">
             <TabsTrigger value="admin">Admin</TabsTrigger>
             <TabsTrigger value="candidate">Candidate</TabsTrigger>
           </TabsList>
@@ -96,7 +96,7 @@ export function LoginForm() {
           <TabsContent value="admin">
             <form onSubmit={handleAdmin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="text-[13px] font-medium">Email</Label>
                 <Input
                   id="email"
                   type="email"
@@ -107,7 +107,7 @@ export function LoginForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password" className="text-[13px] font-medium">Password</Label>
                 <div className="relative">
                   <Input
                     id="password"
@@ -127,7 +127,7 @@ export function LoginForm() {
                   </button>
                 </div>
               </div>
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button type="submit" size="lg" className="w-full" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Sign In
               </Button>
@@ -161,7 +161,7 @@ export function LoginForm() {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button type="submit" size="lg" className="w-full" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Continue
               </Button>

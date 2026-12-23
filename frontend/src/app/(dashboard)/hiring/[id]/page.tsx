@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/loading-skeleton";
 import { StatusBadge } from "@/components/shared/status-dot";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RequirementsCard } from "@/components/sourcing/requirements-card";
 import { SearchPlanCard } from "@/components/sourcing/search-plan-card";
@@ -21,7 +21,7 @@ import {
   deleteSourcingJd, getSourcingJd, listProfiles, reanalyzeSourcingJd, updateRequirements, updateSearchPlan,
 } from "@/lib/api/sourcing";
 import { getHiringFlow, startLevel1 } from "@/lib/api/hiring";
-import { Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { SourcedProfile, SourcingJdDetail } from "@/types/sourcing";
 import type { FlowCandidate, HiringFlow } from "@/types/hiring";
@@ -134,21 +134,59 @@ export default function HiringFlowPage() {
     }
   };
 
+  const activeStage = flow?.stages.find((stage) => ["running", "waiting", "failed"].includes(stage.status))
+    ?? [...(flow?.stages ?? [])].reverse().find((stage) => stage.status === "done")
+    ?? flow?.stages[0];
+  const activeStageIndex = activeStage && flow ? flow.stages.findIndex((stage) => stage.key === activeStage.key) : 0;
+  const stageProgress = flow?.stages.length ? Math.round(((activeStageIndex + 1) / flow.stages.length) * 100) : 0;
+  const experienceSummary = jd.requirements.experience_min_years != null && jd.requirements.experience_max_years != null
+    ? `${jd.requirements.experience_min_years}–${jd.requirements.experience_max_years} yrs experience`
+    : jd.requirements.experience_min_years != null
+      ? `${jd.requirements.experience_min_years}+ yrs experience`
+      : jd.requirements.experience_max_years != null ? `Up to ${jd.requirements.experience_max_years} yrs experience` : null;
+  const requirementsSummary = [
+    jd.requirements.mandatory_skills.slice(0, 3).map((skill) => skill.name).join(" + "),
+    experienceSummary,
+    jd.requirements.locations.slice(0, 2).join(", "),
+    jd.requirements.ctc_max_lacs ? `Max CTC ${jd.requirements.ctc_max_lacs}L` : null,
+  ].filter(Boolean).join(" · ");
+  const requisitionNumber = jd.id.replace(/[^a-z0-9]/gi, "").slice(0, 4).toUpperCase();
+
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <PageHeader
-        title={jd.requirements.role_title || jd.title}
-        description={jd.title !== jd.requirements.role_title ? jd.title : undefined}
-        backHref="/hiring"
-        action={
+    <div className="flex flex-1 flex-col gap-7">
+      <section aria-label="Requisition header and stages" className="flex flex-col gap-6 rounded-xl border border-[#E0E4D8] bg-[#EFF3E7] p-5 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link href="/hiring" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-brand-blue">
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Hiring
+            </Link>
+            <span className="rounded-full border border-border bg-white/80 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">REQ-{requisitionNumber}</span>
+          </div>
           <div className="flex items-center gap-2">
             {jd.analysis_status === "done" && <SourceButton jd={jd} ext={ext} onChanged={() => { load(); reloadFlow(); }} />}
-            <Button variant="ghost" size="icon" title="Delete" onClick={onDelete}><Trash2 className="h-4 w-4" /></Button>
+            <Button variant="outline" size="icon" title="Delete requisition" aria-label="Delete requisition" className="h-9 w-9 rounded-full bg-white" onClick={onDelete}><Trash2 className="h-4 w-4" /></Button>
           </div>
-        }
-      />
+        </div>
 
-      {flow ? <StageStepper stages={flow.stages} /> : flowError ? (
+        <div className="grid items-center gap-5 lg:grid-cols-12">
+          <div className="flex flex-col gap-2 lg:col-span-8">
+            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-[38px]">{jd.requirements.role_title || jd.title}</h1>
+            <p className="text-sm leading-6 text-muted-foreground">{requirementsSummary || jd.title}</p>
+          </div>
+          <div className="flex items-center justify-between gap-4 rounded-lg bg-primary p-4 text-primary-foreground lg:col-span-4">
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white/65">Current stage</span>
+              <span className="font-headline text-base font-bold">{flow?.stages.length && flow.stages.every((stage) => stage.status === "done") ? "Completed" : activeStage?.label || "JD analysis"}</span>
+              <span className="font-mono text-[11px] text-white/65">Pass mark &gt; {flow?.settings.pass_percent ?? "—"}%</span>
+            </div>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10 font-mono text-sm tabular-nums">{stageProgress}%</span>
+          </div>
+        </div>
+
+        {flow && <StageStepper stages={flow.stages} />}
+      </section>
+
+      {!flow && flowError ? (
         <p className="whitespace-pre-wrap rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{flowError}</p>
       ) : null}
 
@@ -172,36 +210,24 @@ export default function HiringFlowPage() {
         </Card>
       ) : (
         <Tabs defaultValue="pipeline">
-          <TabsList>
-            <TabsTrigger value="pipeline">Pipeline</TabsTrigger>
-            <TabsTrigger value="sourcing">JD &amp; Sourcing</TabsTrigger>
+          <TabsList variant="line" className="h-11 gap-5 border-b border-border px-1">
+            <TabsTrigger value="pipeline" className="rounded-none px-1 after:bg-brand-blue data-[state=active]:text-brand-blue">Pipeline &amp; telemetry</TabsTrigger>
+            <TabsTrigger value="sourcing" className="rounded-none px-1 after:bg-brand-blue data-[state=active]:text-brand-blue">JD &amp; Sourcing</TabsTrigger>
           </TabsList>
 
           <TabsContent value="pipeline" className="mt-4 space-y-4">
             {flow ? (
               <>
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <Level1RunPanel flow={flow} starting={starting} onStart={onStartLevel1} />
-                  <ActivityFeed flow={flow} />
+                <div className="grid items-stretch gap-5 lg:grid-cols-12">
+                  <div className="lg:col-span-7"><Level1RunPanel flow={flow} starting={starting} onStart={onStartLevel1} /></div>
+                  <div className="lg:col-span-5"><ActivityFeed flow={flow} /></div>
                 </div>
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-base">
-                      Candidates
-                      <span className="ml-2 text-sm font-normal text-muted-foreground">
-                        Level 1 pass mark above {flow.settings.pass_percent}%
-                      </span>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CandidatesTable
-                      candidates={flow.candidates}
-                      passPercent={flow.settings.pass_percent}
-                      onViewLevel1={setViewL1}
-                      onChanged={reloadFlow}
-                    />
-                  </CardContent>
-                </Card>
+                <CandidatesTable
+                  candidates={flow.candidates}
+                  passPercent={flow.settings.pass_percent}
+                  onViewLevel1={setViewL1}
+                  onChanged={reloadFlow}
+                />
               </>
             ) : !flowError ? (
               <PageSkeleton />

@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { createSourcingJd } from "@/lib/api/sourcing";
-import { Loader2, Sparkles, Upload, X } from "lucide-react";
+import { FilePlus2, Loader2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 const MAX_FILE = 15 * 1024 * 1024;
@@ -38,11 +38,11 @@ export function NewJdDialog({ open, onOpenChange }: { open: boolean; onOpenChang
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!submitting) onOpenChange(o); }}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="rounded-xl font-body sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>New hiring flow</DialogTitle>
+          <DialogTitle className="font-headline text-xl">Create a role</DialogTitle>
           <DialogDescription>
-            SkillMate reads the JD, sources matching profiles from Naukri, then runs Level 1 and Level 2 automatically.
+            Add the job description to extract requirements and prepare a sourcing plan.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -87,8 +87,8 @@ export function NewJdDialog({ open, onOpenChange }: { open: boolean; onOpenChang
           </div>
           <div className="flex justify-end">
             <Button onClick={submit} disabled={submitting}>
-              {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-              Analyze JD
+              {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FilePlus2 className="mr-2 h-4 w-4" />}
+              Create role
             </Button>
           </div>
         </div>

@@ -32,7 +32,7 @@ function Step({ step }: { step: FlowStep }) {
   const total = step.progress?.total ?? 0;
   const pct = total > 0 ? Math.round(((step.progress?.done ?? 0) / total) * 100) : null;
   return (
-    <li className="rounded-lg border p-3">
+    <li className="rounded-lg border border-border bg-white p-3">
       <div className="flex items-start gap-3">
         <div className="mt-0.5"><StepIcon status={step.status} /></div>
         <div className="min-w-0 flex-1 space-y-1">
@@ -62,8 +62,8 @@ function Step({ step }: { step: FlowStep }) {
 }
 
 const LEVEL_COLOR: Record<string, string> = {
-  info: "text-muted-foreground",
-  warn: "text-amber-600",
+  info: "text-white/85",
+  warn: "text-amber-200",
   error: "text-red-600",
 };
 
@@ -78,21 +78,24 @@ export function ActivityFeed({ flow }: { flow: HiringFlow }) {
   }, [flow]);
 
   return (
-    <Card>
-      <CardHeader className="pb-2"><CardTitle className="text-base">Live activity</CardTitle></CardHeader>
+    <Card className="h-full rounded-xl border-primary bg-primary text-primary-foreground">
+      <CardHeader className="flex flex-row items-center justify-between border-b border-white/10 pb-3">
+        <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-success" /><CardTitle className="font-headline text-lg text-primary-foreground">Live activity</CardTitle></div>
+        <span className="font-mono text-xs tabular-nums text-white/60">{rows.length} events</span>
+      </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing yet.</p>
+          <p className="text-sm text-white/60">Nothing yet.</p>
         ) : (
           <ScrollArea className="h-64 pr-3">
             <ul className="space-y-1.5">
               {rows.map((e, i) => (
-                <li key={`${e.ts}-${i}`} className="flex gap-2 text-xs">
-                  <span className="shrink-0 tabular-nums text-muted-foreground">
-                    {new Date(e.ts).toLocaleTimeString()}
+                <li key={`${e.ts}-${i}`} className={cn("flex gap-2 rounded-sm px-1.5 py-1 text-xs", e.level === "error" && "bg-[#FFDAD6] text-[#93000A]")}>
+                  <span className={cn("shrink-0 tabular-nums", e.level === "error" ? "text-[#93000A]/70" : "text-white/55")}>
+                    {new Date(e.ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                   </span>
-                  <span className="shrink-0 rounded bg-muted px-1.5 text-[10px] uppercase text-muted-foreground">{e.stage}</span>
-                  <span className={cn("min-w-0 break-words", LEVEL_COLOR[e.level] || "")}>{e.message}</span>
+                  <span className={cn("h-fit shrink-0 rounded-sm px-1.5 py-0.5 font-mono text-[10px] uppercase", e.level === "error" ? "bg-[#BA1A1A] text-white" : "bg-white/10 text-white/80")}>{e.stage}</span>
+                  <span className={cn("min-w-0 break-words", e.level === "error" ? "text-[#93000A]" : LEVEL_COLOR[e.level] || "text-white")}>{e.message}</span>
                 </li>
               ))}
             </ul>
@@ -111,13 +114,13 @@ export function Level1RunPanel({ flow, starting, onStart }: {
   const run = flow.level1_run;
   const active = run?.status === "running";
   return (
-    <Card>
+    <Card className="h-full rounded-xl bg-[#F6F8F9]">
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
-        <CardTitle className="text-base">
+        <CardTitle className="font-headline text-lg">
           Level 1 pipeline
           {run?.status && <Badge variant="secondary" className={cn("ml-2", STEP_BADGE[run.status] || "")}>{run.status}</Badge>}
         </CardTitle>
-        <Button size="sm" variant="outline" onClick={onStart} disabled={starting || active}>
+        <Button size="sm" variant="outline" className="rounded-full bg-white" onClick={onStart} disabled={starting || active}>
           {starting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
           {run ? "Re-run for selected profiles" : "Start Level 1"}
         </Button>
